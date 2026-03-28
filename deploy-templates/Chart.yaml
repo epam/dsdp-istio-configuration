@@ -1,0 +1,15 @@
+apiVersion: v2
+appVersion: 0.1.0
+dependencies:
+  - name: gateway
+    repository: https://istio-release.storage.googleapis.com/charts
+    version: 1.26.8
+description: A Helm chart for configure Istio gateway
+home: https://www.epam.com
+maintainers:
+  - name: OSD-DDM
+name: istio-configuration
+sources:
+  - https://github
+type: application
+version: 0.1.0

@@ -1,0 +1,15 @@
+dnsWildcard: "example.com"
+
+gateway:
+  autoscaling:
+    enabled: false
+  name: istio-ingressgateway
+  resources:
+    limits:
+      memory: 1Gi
+    requests:
+      memory: 128Mi
+  service:
+    type: ClusterIP
+
+serviceEntries: []

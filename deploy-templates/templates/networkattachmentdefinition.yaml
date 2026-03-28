@@ -1,0 +1,9 @@
+{{- if eq .Values.provider "multus" }}
+apiVersion: "k8s.cni.cncf.io/v1"
+kind: NetworkAttachmentDefinition
+metadata:
+  name: istio-cni
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+{{- end }}

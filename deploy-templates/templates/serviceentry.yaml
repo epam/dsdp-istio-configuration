@@ -1,0 +1,12 @@
+{{- range $se := .Values.serviceEntries }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: ServiceEntry
+metadata:
+  name: {{ $se.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" $ | nindent 4 }}
+spec:
+  {{- $se.spec | toYaml | nindent 2 }}
+{{- end }}

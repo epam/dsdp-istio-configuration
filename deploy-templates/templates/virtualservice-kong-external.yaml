@@ -1,0 +1,25 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: kong-external-virtual-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  hosts:
+    - {{ include "mygov-biz-external.url" . }}
+  gateways:
+    - gateway
+  http:
+    - route:
+        - destination:
+            host: kong-external-kong-external-proxy
+            subset: main
+          weight: 100
+          headers:
+            response:
+              remove:
+                - x-envoy-upstream-service-time
+                - x-kong-response-latency
+                - x-envoy-decorator-operation
+                - Server

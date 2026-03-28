@@ -1,0 +1,13 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: kong-external-destination-rule
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  host: kong-external-kong-external-proxy
+  subsets:
+    - labels:
+        app.kubernetes.io/name: kong-external
+      name: main

@@ -1,0 +1,3 @@
+validate-maintainers: false
+chart-repos:
+  - gateway=https://istio-release.storage.googleapis.com/charts

@@ -1,0 +1,15 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Sidecar
+metadata:
+  name: default
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  egress:
+    - hosts:
+        - ./*
+        - istio-system/*
+        - default/*
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY

@@ -1,0 +1,22 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: gateway
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http2
+        protocol: HTTP
+      hosts:
+        - {{ include "admin-portal.url" . }}
+        - {{ include "mygov-biz-portal.url" . }}
+        - {{ include "mygov-biz-external.url" . }}
+        - {{ include "officer-portal.url" . }}
+        - {{ include "mygov-business-portal.url" . }}
+        - {{ include "strapi-cms.url" . }}
