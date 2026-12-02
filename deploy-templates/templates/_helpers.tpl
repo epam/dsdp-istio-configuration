@@ -19,37 +19,3 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ include "istio-configuration.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
-
-{{- define "portal.default.host" }}
-{{- $root := .root }}
-{{- $portalName := .portalName }}
-{{- printf "%s-%s.%s" $portalName $root.Release.Namespace $root.Values.dnsWildcard }}
-{{- end }}
-
-{{- define "admin-portal.url" -}}
-{{ $host := (include "portal.default.host" (dict  "root" . "portalName" "admin-tools")) }}
-{{- $host }}
-{{- end }}
-
-{{- define "mygov-biz-portal.url" -}}
-{{ $host := (include "portal.default.host" (dict  "root" . "portalName" "mygov-biz-portal")) }}
-{{- $host }}
-{{- end }}
-
-{{- define "officer-portal.url" -}}
-{{ $host := (include "portal.default.host" (dict  "root" . "portalName" "officer-portal")) }}
-{{- $host }}
-{{- end }}
-
-{{- define "mygov-business-portal.url" -}}
-{{ $host := (include "portal.default.host" (dict  "root" . "portalName" "mygov-business-portal")) }}
-{{- $host }}
-{{- end }}
-
-{{- define "strapi-cms.url" -}}
-{{- printf "%s-%s.%s" "strapi-cms" .Release.Namespace .Values.dnsWildcard }}
-{{- end }}
-
-{{- define "mygov-biz-external.url" -}}
-{{- printf "%s-%s.%s" "mygov-biz-external" .Release.Namespace .Values.dnsWildcard }}
-{{- end }}

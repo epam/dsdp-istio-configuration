@@ -1,0 +1,11 @@
+{{- if .Values.ingressGateway.tls.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: istio-gateway-selfsigned-issuer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+{{- end }}

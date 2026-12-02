@@ -1,3 +1,10 @@
+{{- $hasAdmin := false }}
+{{- range .Values.portals }}
+{{- if .admin }}
+{{- $hasAdmin = true }}
+{{- end }}
+{{- end }}
+{{- if $hasAdmin }}
 apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
 metadata:
@@ -7,7 +14,11 @@ metadata:
     {{- include "istio-configuration.labels" . | nindent 4 }}
 spec:
   host: kong-admin-tools-kong-admin-tools-proxy
+  trafficPolicy:
+    tls:
+      mode: {{ .Values.destinationRule.trafficPolicy.tls.mode }}
   subsets:
     - labels:
         app.kubernetes.io/name: kong-admin-tools
       name: main
+{{- end }}

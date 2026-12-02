@@ -1,0 +1,25 @@
+{{- if .Values.networkPolicy.enabled }}
+# Defense-in-depth on top of PeerAuthentication STRICT and Sidecar REGISTRY_ONLY.
+# Does not replace Istio mesh-level access controls.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.gateway.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.gateway.name }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        {{- toYaml (concat .Values.networkPolicy.ingressFrom .Values.networkPolicy.extraIngressFrom) | nindent 8 }}
+      ports:
+        - port: {{ .Values.networkPolicy.gatewayPorts.http }}
+          protocol: TCP
+        - port: {{ .Values.networkPolicy.gatewayPorts.https }}
+          protocol: TCP
+{{- end }}

@@ -1,0 +1,26 @@
+{{- if .Values.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "istio-configuration.name" . }}-{{ .Release.Namespace }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" . | nindent 4 }}
+spec:
+  endpoints:
+    {{- if .Values.serviceMonitor.kiali.enabled }}
+    - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      interval: {{ .Values.serviceMonitor.kiali.interval }}
+      path: {{ .Values.serviceMonitor.kiali.scrapePath }}
+      scheme: http
+      targetPort: {{ .Values.serviceMonitor.kiali.port }}
+    {{- end }}
+  jobLabel: {{ include "istio-configuration.name" . }}
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: istio-ingressgateway
+      app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

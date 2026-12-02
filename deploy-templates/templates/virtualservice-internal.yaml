@@ -1,0 +1,22 @@
+{{- range .Values.internalVirtualServices }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" $ | nindent 4 }}
+spec:
+  hosts:
+    - {{ .name }}
+  http:
+    - timeout: {{ .timeout }}
+      retries:
+        attempts: {{ .retries.attempts }}
+        perTryTimeout: {{ .retries.perTryTimeout }}
+        retryOn: {{ .retries.retryOn }}
+      route:
+        - destination:
+            host: {{ .name }}
+{{- end }}

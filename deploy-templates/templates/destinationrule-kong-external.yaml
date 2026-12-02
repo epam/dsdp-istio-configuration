@@ -1,3 +1,10 @@
+{{- $hasExternal := false }}
+{{- range .Values.portals }}
+{{- if .external }}
+{{- $hasExternal = true }}
+{{- end }}
+{{- end }}
+{{- if $hasExternal }}
 apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
 metadata:
@@ -7,7 +14,11 @@ metadata:
     {{- include "istio-configuration.labels" . | nindent 4 }}
 spec:
   host: kong-external-kong-external-proxy
+  trafficPolicy:
+    tls:
+      mode: {{ .Values.destinationRule.trafficPolicy.tls.mode }}
   subsets:
     - labels:
         app.kubernetes.io/name: kong-external
       name: main
+{{- end }}

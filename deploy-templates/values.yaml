@@ -12,4 +12,87 @@ gateway:
   service:
     type: ClusterIP
 
+ingressGateway:
+  tls:
+    enabled: true
+    credentialName: istio-gateway-tls
+
+mtls:
+  mode: STRICT
+
+destinationRule:
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+
 serviceEntries: []
+
+services: []
+
+portals:
+  admin:
+    admin: true
+    enabled: true
+    host: admin-tools-{{ .Release.Namespace }}.{{ .Values.dnsWildcard }}
+  bp-admin:
+    admin: true
+    enabled: true
+    host: bp-admin-portal-{{ .Release.Namespace }}.{{ .Values.dnsWildcard }}
+  officer:
+    enabled: true
+    public: true
+    host: officer-portal-{{ .Release.Namespace }}.{{ .Values.dnsWildcard }}
+  strapi:
+    admin: true
+    enabled: true
+    host: strapi-cms-{{ .Release.Namespace }}.{{ .Values.dnsWildcard }}
+
+internalVirtualServices:
+  - name: bpms
+    timeout: 30s
+    retries:
+      attempts: 3
+      perTryTimeout: 10s
+      retryOn: connect-failure,gateway-error
+  - name: digital-document-service
+    timeout: 30s
+    retries:
+      attempts: 3
+      perTryTimeout: 10s
+      retryOn: connect-failure,gateway-error
+  - name: form-submission-validation
+    timeout: 15s
+    retries:
+      attempts: 3
+      perTryTimeout: 5s
+      retryOn: connect-failure,gateway-error
+  - name: user-settings-service-api
+    timeout: 10s
+    retries:
+      attempts: 3
+      perTryTimeout: 3s
+      retryOn: connect-failure,gateway-error
+
+networkPolicy:
+  enabled: true
+  gatewayPorts:
+    http: 80
+    https: 443
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: ingress-nginx
+  extraIngressFrom: []
+
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapePath: /actuator/prometheus
+  kiali:
+    enabled: false
+    interval: 15s
+    scrapePath: /stats/prometheus
+    port: 15090

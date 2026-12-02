@@ -1,3 +1,10 @@
+{{- $hasAdmin := false }}
+{{- range .Values.portals }}
+{{- if .admin }}
+{{- $hasAdmin = true }}
+{{- end }}
+{{- end }}
+{{- if $hasAdmin }}
 apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
@@ -7,14 +14,19 @@ metadata:
     {{- include "istio-configuration.labels" . | nindent 4 }}
 spec:
   hosts:
-    - {{ include "admin-portal.url" . }}
-    - {{ include "strapi-cms.url" . }}
+    {{- range .Values.portals }}
+    {{- if .admin }}
+      - {{ tpl .host $ | quote }}
+    {{- end }}
+    {{- end }}
   gateways:
     - gateway
   http:
     - route:
         - destination:
             host: kong-admin-tools-kong-admin-tools-proxy
+            port:
+              number: 80
             subset: main
           weight: 100
           headers:
@@ -24,3 +36,4 @@ spec:
                 - x-kong-response-latency
                 - x-envoy-decorator-operation
                 - Server
+{{- end }}

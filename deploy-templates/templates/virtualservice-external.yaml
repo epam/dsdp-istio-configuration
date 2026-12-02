@@ -1,0 +1,25 @@
+{{- range .Values.services }}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: {{ . }}-external
+  namespace: {{ $.Release.Namespace }}
+  labels:
+     {{- include "istio-configuration.labels" $ | nindent 4 }}
+spec:
+  hosts:
+    - {{ . }}-{{ $.Release.Namespace }}.{{ $.Values.dnsWildcard }}
+  gateways:
+    - gateway
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: {{ . }}
+            port:
+              number: 8080
+      timeout: "60s"
+{{- end }}

@@ -1,3 +1,10 @@
+{{- $hasPublic := false }}
+{{- range .Values.portals }}
+{{- if .public }}
+{{- $hasPublic = true }}
+{{- end }}
+{{- end }}
+{{- if $hasPublic }}
 apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
@@ -7,15 +14,19 @@ metadata:
     {{- include "istio-configuration.labels" . | nindent 4 }}
 spec:
   hosts:
-    - {{ include "mygov-biz-portal.url" . }}
-    - {{ include "officer-portal.url" . }}
-    - {{ include "mygov-business-portal.url" . }}
+    {{- range .Values.portals }}
+    {{- if .public }}
+      - {{ tpl .host $ | quote }}
+    {{- end }}
+    {{- end }}
   gateways:
     - gateway
   http:
     - route:
         - destination:
             host: kong-kong-proxy
+            port:
+              number: 80
             subset: main
           weight: 100
           headers:
@@ -25,3 +36,4 @@ spec:
                 - x-kong-response-latency
                 - x-envoy-decorator-operation
                 - Server
+{{- end }}
