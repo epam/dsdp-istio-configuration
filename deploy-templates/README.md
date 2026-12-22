@@ -20,12 +20,13 @@ A Helm chart for configure Istio gateway
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://istio-release.storage.googleapis.com/charts | gateway | 1.26.8 |
+| https://blob.istio.io/istio-release/charts | gateway | 1.26.8 |
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| certificate.kong.enabled | bool | `false` |  |
 | destinationRule.trafficPolicy.tls.mode | string | `"ISTIO_MUTUAL"` |  |
 | dnsWildcard | string | `"example.com"` |  |
 | gateway.autoscaling.enabled | bool | `false` |  |
@@ -55,6 +56,16 @@ A Helm chart for configure Istio gateway
 | internalVirtualServices[3].retries.perTryTimeout | string | `"3s"` |  |
 | internalVirtualServices[3].retries.retryOn | string | `"connect-failure,gateway-error"` |  |
 | internalVirtualServices[3].timeout | string | `"10s"` |  |
+| kongRedisTlsOrigination.caCertificates | string | `"/etc/redis-certs/cacert"` |  |
+| kongRedisTlsOrigination.clientCertificate | string | `"/etc/redis-certs/cert"` |  |
+| kongRedisTlsOrigination.enabled | bool | `false` |  |
+| kongRedisTlsOrigination.host | string | `""` |  |
+| kongRedisTlsOrigination.port | int | `6380` |  |
+| kongRedisTlsOrigination.privateKey | string | `"/etc/redis-certs/key"` |  |
+| kongRedisTlsOrigination.workloadSelectors[0].labels."app.kubernetes.io/name" | string | `"kong"` |  |
+| kongRedisTlsOrigination.workloadSelectors[0].name | string | `"kong"` |  |
+| kongRedisTlsOrigination.workloadSelectors[1].labels."app.kubernetes.io/name" | string | `"kong-admin-tools"` |  |
+| kongRedisTlsOrigination.workloadSelectors[1].name | string | `"kong-admin-tools"` |  |
 | mtls.mode | string | `"STRICT"` |  |
 | networkPolicy.enabled | bool | `true` |  |
 | networkPolicy.extraIngressFrom | list | `[]` |  |

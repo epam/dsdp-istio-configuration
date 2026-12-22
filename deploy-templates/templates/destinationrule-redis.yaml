@@ -1,0 +1,34 @@
+{{- if .Values.kongRedisTlsOrigination.enabled }}
+{{- $config := .Values.kongRedisTlsOrigination }}
+{{- range $selector := $config.workloadSelectors }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: {{ printf "redis-external-%s" $selector.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" $ | nindent 4 }}
+spec:
+  host: {{ $config.host | quote }}
+  workloadSelector:
+    matchLabels:
+      {{- $selector.labels | toYaml | nindent 6 }}
+  trafficPolicy:
+    portLevelSettings:
+      - port:
+          number: {{ $config.port }}
+        tls:
+          mode: MUTUAL
+          {{- if $.Values.certificate.kong.enabled }}
+          credentialName: {{ printf "%s-client-tls-redis" $selector.name | quote }}
+          {{- else if $config.credentialName }}
+          credentialName: {{ $config.credentialName | quote }}
+          {{- else }}
+          caCertificates: {{ $config.caCertificates | quote }}
+          clientCertificate: {{ $config.clientCertificate | quote }}
+          privateKey: {{ $config.privateKey | quote }}
+          {{- end }}
+          sni: {{ $config.host | quote }}
+{{- end }}
+{{- end }}

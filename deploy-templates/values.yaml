@@ -25,7 +25,26 @@ destinationRule:
     tls:
       mode: ISTIO_MUTUAL
 
+certificate:
+  kong:
+    enabled: false
+
 serviceEntries: []
+
+kongRedisTlsOrigination:
+  enabled: false
+  host: ""
+  port: 6380
+  caCertificates: /etc/redis-certs/cacert
+  clientCertificate: /etc/redis-certs/cert
+  privateKey: /etc/redis-certs/key
+  workloadSelectors:
+    - name: kong
+      labels:
+        app.kubernetes.io/name: kong
+    - name: kong-admin-tools
+      labels:
+        app.kubernetes.io/name: kong-admin-tools
 
 services: []
 

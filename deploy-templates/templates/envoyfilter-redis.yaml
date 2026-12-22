@@ -1,0 +1,38 @@
+# Workaround for Redis 8.x bug: SSL_CTX_set_session_id_context() is never called,
+# causing TLSV1_ALERT_INTERNAL_ERROR on TLS 1.3 session resumption attempts.
+# Disabling Envoy session key cache (max_session_keys: 0) forces a full TLS handshake
+# on every new connection, bypassing the broken resumption path.
+#
+# Redis fix: https://github.com/redis/redis/pull/16127 (merged into unstable, not yet backported)
+# Once Redis releases a stable version with PR #16127, verify resumption works and remove this filter.
+{{- if .Values.kongRedisTlsOrigination.enabled }}
+{{- $config := .Values.kongRedisTlsOrigination }}
+{{- range $selector := $config.workloadSelectors }}
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: {{ printf "redis-no-tls-session-resumption-%s" $selector.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "istio-configuration.labels" $ | nindent 4 }}
+spec:
+  workloadSelector:
+    labels:
+      {{- $selector.labels | toYaml | nindent 6 }}
+  configPatches:
+  - applyTo: CLUSTER
+    match:
+      context: SIDECAR_OUTBOUND
+      cluster:
+        name: {{ printf "outbound|%d||%s" (int $config.port) $config.host | quote }}
+    patch:
+      operation: MERGE
+      value:
+        transport_socket:
+          name: envoy.transport_sockets.tls
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+            max_session_keys: 0
+{{- end }}
+{{- end }}
